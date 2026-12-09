@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8fc"><title>우리가족</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#202435;--muted:#747b8c;--line:#e8eaf1;--blue:#4778e8;--green:#259b77;--orange:#d98a32}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.wrap{max-width:960px;margin:auto;padding:22px 18px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:25px;margin:0}small,.muted{color:var(--muted)}.status{font-size:12px;padding:7px 10px;border-radius:99px;background:#edf1ff;color:#355fc0}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin:14px 0}.month{font-size:22px;font-weight:750}.btn{border:0;border-radius:12px;padding:11px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}.btn.secondary{background:#eef1f7;color:#343b4d}.btn.danger{background:#fff0ef;color:#bd443b}.btn:disabled{opacity:.45;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 3px 14px #1b275008}
+.week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.week div{text-align:center;color:var(--muted);font-size:12px;padding:8px 0}.day{min-height:65px;border:1px solid transparent;border-radius:12px;padding:7px 4px;text-align:center;cursor:pointer;background:#fff}.day:hover{background:#f4f6ff}.day.selected{border-color:var(--blue);background:#eff3ff}.day.today .num{font-weight:800;color:var(--blue)}.dots{display:flex;justify-content:center;gap:3px;margin-top:7px}.dot{width:6px;height:6px;border-radius:50%}.empty{color:var(--muted);font-size:14px;padding:18px 4px}.event{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:12px 0}.event:last-child{border:0}.tag{font-size:11px;border-radius:7px;padding:4px 7px;white-space:nowrap}.dad{background:#eaf1ff;color:#315db6}.mom{background:#e8f7f1;color:#16805f}.family{background:#fff2df;color:#a96517}.event-title{font-weight:650}.event-meta{font-size:12px;color:var(--muted);margin-top:4px}.event-actions{margin-left:auto;display:flex;gap:5px}.iconbtn{border:0;background:#f1f3f8;border-radius:8px;padding:6px 8px;cursor:pointer}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:white;color:var(--ink)}textarea{resize:vertical;min-height:72px}.field{margin-bottom:11px}.full{grid-column:1/-1}.modal{position:fixed;inset:0;background:#12182a66;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modal.open{display:flex}.modalbox{background:white;border-radius:18px;padding:20px;width:min(480px,100%);max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.notice{font-size:12px;line-height:1.55;background:#f2f5fc;padding:11px;border-radius:10px;color:#586176;margin-top:12px}.auth{max-width:420px;margin:35px auto}.auth h2{margin-top:0}.authrow{display:flex;gap:8px}.authrow>*{flex:1}.foot{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.6}
+@media(max-width:720px){.wrap{padding:16px 12px 35px}.layout{grid-template-columns:1fr}.day{min-height:55px;padding:6px 2px}.card{padding:13px}.toolbar{margin:12px 0}.month{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div><h1>우리<span style="color:#4778e8">가족</span> <small style="font-size:12px;font-weight:500">family planner</small></h1><small>엄마와 아빠가 함께 쓰는 가족 캘린더</small></div><span class="status" id="syncStatus">기기 내 저장 모드</span></header>
+ <section id="authPanel" class="card auth" hidden>
+  <h2>가족 계정 로그인</h2><p class="muted" style="font-size:13px">Firebase 설정 후 엄마와 아빠가 같은 가족 공간을 사용할 수 있어요.</p>
+  <div class="field"><label>이메일</label><input id="email" type="email" placeholder="family@example.com"></div>
+  <div class="field"><label>비밀번호</label><input id="password" type="password" placeholder="비밀번호"></div>
+  <div class="authrow"><button class="btn" id="loginBtn">로그인</button><button class="btn secondary" id="signupBtn">계정 만들기</button></div>
+  <div class="notice">가족 공간 연결은 로그인 후 familyId를 동일하게 설정해야 합니다. 설정 안내는 README를 확인하세요.</div>
+ </section>
+ <main id="app">
+  <div class="toolbar"><div><button class="btn secondary" id="prev">‹</button> <button class="btn secondary" id="todayBtn">오늘</button> <button class="btn secondary" id="next">›</button></div><div class="month" id="monthLabel"></div><button class="btn" id="addBtn">＋ 일정 추가</button></div>
+  <div class="layout">
+   <section class="card">
+    <div class="week"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+    <div class="days" id="calendar"></div>
+    <div class="foot">일정 색상: <span style="color:#4778e8">● 아빠</span>　<span style="color:#259b77">● 엄마</span>　<span style="color:#d98a32">● 가족</span></div>
+   </section>
+   <section class="card"><div style="font-weight:750;font-size:17px" id="selectedLabel"></div><div id="eventList"></div></section>
+  </div>
+  <div class="foot">현재 버전은 로컬 미리보기로 바로 실행됩니다. 두 기기 간 실시간 동기화는 Firebase 프로젝트 설정 후 활성화됩니다.</div>
+ </main>
+</div>
+<div class="modal" id="eventModal"><div class="modalbox">
+ <div class="modalhead"><strong id="modalTitle">일정 추가</strong><button class="iconbtn" id="closeModal">✕</button></div>
+ <form id="eventForm">
+  <input type="hidden" id="eventId">
+  <div class="field"><label>일정 이름 *</label><input id="title" required maxlength="80" placeholder="예: 예방접종"></div>
+  <div class="formgrid">
+   <div class="field"><label>날짜 *</label><input id="date" type="date" required></div>
+   <div class="field"><label>시간</label><input id="time" type="time"></div>
+   <div class="field"><label>담당</label><select id="owner"><option value="family">가족</option><option value="dad">아빠</option><option value="mom">엄마</option></select></div>
+   <div class="field"><label>분류</label><select id="category"><option>가족 일정</option><option>육아</option><option>병원</option><option>어린이집</option><option>개인 일정</option><option>기타</option></select></div>
+   <div class="field full"><label>메모</label><textarea id="memo" placeholder="준비물, 장소 등"></textarea></div>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn secondary" id="cancelBtn">취소</button><button class="btn" type="submit">저장</button></div>
+ </form>
+</div></div>
+<script type="module">
+/* Firebase 설정: README의 안내에 따라 아래 config를 채우면 실시간 공유가 활성화됩니다. */
+const firebaseConfig = null; // 예: {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
+const FAMILY_ID = "our-family"; // 엄마와 아빠가 같은 값 사용
+let db=null, auth=null, unsubscribe=null, currentUser=null, events=[];
+const $=id=>document.getElementById(id);
+const today=new Date(); let view=new Date(today.getFullYear(),today.getMonth(),1);
+let selected=iso(today);
+const localKey="woorifamily-events-v1";
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function loadLocal(){try{events=JSON.parse(localStorage.getItem(localKey)||"[]")}catch{events=[]}}
+function saveLocal(){localStorage.setItem(localKey,JSON.stringify(events))}
+function ownerName(o){return o==="dad"?"아빠":o==="mom"?"엄마":"가족"}
+function render(){
+ $("monthLabel").textContent=`${view.getFullYear()}년 ${view.getMonth()+1}월`;
+ $("selectedLabel").textContent=new Date(selected+"T00:00:00").toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"});
+ const first=new Date(view.getFullYear(),view.getMonth(),1), start=new Date(first);start.setDate(1-first.getDay());
+ let cells="";
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=iso(d), inMonth=d.getMonth()===view.getMonth(), list=events.filter(e=>e.date===key);
+ cells+=`<button class="day ${key===selected?"selected":""} ${key===iso(today)?"today":""}" data-date="${key}" style="${inMonth?"":"opacity:.3"}"><div class="num">${d.getDate()}</div><div class="dots">${list.slice(0,4).map(e=>`<i class="dot" style="background:${e.owner==="dad"?"#4778e8":e.owner==="mom"?"#259b77":"#d98a32"}"></i>`).join("")}</div></button>`;
+ }
+ $("calendar").innerHTML=cells;
+ $("calendar").querySelectorAll("[data-date]").forEach(b=>b.onclick=()=>{selected=b.dataset.date;render()});
+ const list=events.filter(e=>e.date===selected).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+ $("eventList").innerHTML=list.length?list.map(e=>`<div class="event"><span class="tag ${e.owner}">${ownerName(e.owner)}</span><div style="min-width:0"><div class="event-title">${escapeHtml(e.title)}</div><div class="event-meta">${e.time||"시간 미정"} · ${escapeHtml(e.category||"기타")}${e.memo?`<br>${escapeHtml(e.memo)}`:""}</div></div><div class="event-actions"><button class="iconbtn" data-edit="${e.id}">수정</button><button class="iconbtn" data-del="${e.id}">삭제</button></div></div>`).join(""):`<div class="empty">등록된 일정이 없어요.<br>＋ 일정 추가를 눌러 등록해 보세요.</div>`;
+ $("eventList").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editEvent(b.dataset.edit));
+ $("eventList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>deleteEvent(b.dataset.del));
+}
+function openModal(e=null){$("eventModal").classList.add("open");$("modalTitle").textContent=e?"일정 수정":"일정 추가";$("eventId").value=e?.id||"";$("title").value=e?.title||"";$("date").value=e?.date||selected;$("time").value=e?.time||"";$("owner").value=e?.owner||"family";$("category").value=e?.category||"가족 일정";$("memo").value=e?.memo||""}
+function closeModal(){$("eventModal").classList.remove("open")}
+function editEvent(id){const e=events.find(x=>x.id===id);if(e)openModal(e)}
+async function persist(){
+ if(db&&currentUser){
+  const {collection,doc,setDoc,deleteDoc}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  // Firestore writes are handled per operation; this path is a safety fallback.
+  for(const e of events) await setDoc(doc(db,"families",FAMILY_ID,"events",e.id),e);
+ }else saveLocal();
+}
+async function deleteEvent(id){
+ if(!confirm("이 일정을 삭제할까요?"))return;
+ if(db&&currentUser){const {doc,deleteDoc}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");await deleteDoc(doc(db,"families",FAMILY_ID,"events",id))}
+ else {events=events.filter(e=>e.id!==id);saveLocal()}
+ render();
+}
+$("eventForm").onsubmit=async ev=>{ev.preventDefault();const id=$("eventId").value||crypto.randomUUID();const item={id,title:$("title").value.trim(),date:$("date").value,time:$("time").value,owner:$("owner").value,category:$("category").value,memo:$("memo").value.trim(),updatedAt:Date.now()};
+ if(db&&currentUser){const {doc,setDoc}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");await setDoc(doc(db,"families",FAMILY_ID,"events",id),item,{merge:true})}
+ else {const idx=events.findIndex(e=>e.id===id);if(idx>=0)events[idx]=item;else events.push(item);saveLocal()}
+ selected=item.date;view=new Date(item.date+"T00:00:00");view.setDate(1);closeModal();render();
+};
+$("addBtn").onclick=()=>openModal();$("closeModal").onclick=closeModal;$("cancelBtn").onclick=closeModal;
+$("prev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};$("next").onclick=()=>{view.setMonth(view.getMonth()+1);render()};$("todayBtn").onclick=()=>{view=new Date(today.getFullYear(),today.getMonth(),1);selected=iso(today);render()};
+loadLocal();render();
+if(firebaseConfig){
+ try{
+  const appMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  const authMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+  const fs=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  const app=appMod.initializeApp(firebaseConfig);auth=authMod.getAuth(app);db=fs.getFirestore(app);
+  $("authPanel").hidden=false;$("app").style.display="none";
+  $("loginBtn").onclick=()=>authMod.signInWithEmailAndPassword(auth,$("email").value,$("password").value).catch(e=>alert(e.message));
+  $("signupBtn").onclick=()=>authMod.createUserWithEmailAndPassword(auth,$("email").value,$("password").value).catch(e=>alert(e.message));
+  authMod.onAuthStateChanged(auth,user=>{
+   currentUser=user;
+   if(user){
+    $("authPanel").hidden=true;$("app").style.display="block";$("syncStatus").textContent="실시간 동기화 연결";
+    if(unsubscribe)unsubscribe();
+    unsubscribe=fs.onSnapshot(fs.collection(db,"families",FAMILY_ID,"events"),snap=>{
+      events=snap.docs.map(d=>d.data());render();
+    },err=>{console.error(err);$("syncStatus").textContent="동기화 오류"});
+   }else{$("authPanel").hidden=false;$("app").style.display="none";$("syncStatus").textContent="로그인 필요"}
+  });
+ }catch(err){console.error(err);$("syncStatus").textContent="Firebase 설정 확인 필요"}
+}else{$("syncStatus").textContent="기기 내 저장 모드"}
+</script>
+</body></html>
